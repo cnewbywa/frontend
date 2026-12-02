@@ -1,8 +1,6 @@
-# frontend
+@AGENTS.md
 
-Plans: https://github.com/cnewbywa/platform-plans (read-only mirror).
+## Claude Code
 
-## Skills and rules
-
-- Skill stack: core, typescript, review (from `ai-skills`).
-- Non-negotiable: Stays implementation-neutral; WCAG 2.2 AA; every user-facing text in English, Finnish and Swedish.
+- Skill stack: core, typescript, review (from `ai-skills`), enabled in `.claude/settings.json`.
+- `task review` reviews the current branch with the reviewer agents (needs Claude Code).
