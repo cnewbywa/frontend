@@ -10,3 +10,7 @@ Plans: https://github.com/cnewbywa/platform-plans (read-only mirror).
 ## Non-negotiables
 
 - Stays implementation-neutral; WCAG 2.2 AA; every user-facing text in English, Finnish and Swedish.
+
+## Skills
+
+- Skill stack: core, typescript, review (from `ai-skills`).
