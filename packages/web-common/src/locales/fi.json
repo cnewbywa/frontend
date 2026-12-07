@@ -35,7 +35,9 @@
     "save": "Tallenna",
     "saving": "Tallennetaan…",
     "saved": "Profiili tallennettu.",
-    "signInFirst": "Kirjaudu nähdäksesi profiilisi."
+    "signInFirst": "Kirjaudu nähdäksesi profiilisi.",
+    "displayNameError": "Anna 1–50 merkin pituinen nimi.",
+    "bioError": "Käytä enintään 280 merkkiä."
   },
   "error": {
     "invalid": "Tarkista kentät ja yritä uudelleen.",

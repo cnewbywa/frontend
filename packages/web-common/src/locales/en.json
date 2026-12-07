@@ -35,7 +35,9 @@
     "save": "Save",
     "saving": "Saving…",
     "saved": "Profile saved.",
-    "signInFirst": "Sign in to see your profile."
+    "signInFirst": "Sign in to see your profile.",
+    "displayNameError": "Enter a name of 1 to 50 characters.",
+    "bioError": "Use at most 280 characters."
   },
   "error": {
     "invalid": "Check the fields and try again.",

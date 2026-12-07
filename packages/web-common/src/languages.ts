@@ -15,7 +15,8 @@ export const resources = {
 /** The first of the wanted languages the app has; "fi-FI" counts as "fi". English otherwise. */
 export function pickLanguage(wanted: readonly (string | null | undefined)[]): Language {
   for (const tag of wanted) {
-    const code = tag?.slice(0, 2).toLowerCase();
+    // The whole language subtag: "fil" (Filipino) is not "fi".
+    const code = tag?.split('-')[0]?.toLowerCase();
     const found = languages.find((language) => language === code);
     if (found) {
       return found;

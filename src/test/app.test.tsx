@@ -1,4 +1,4 @@
-import { pickLanguage, resources } from '@cnewbywa/web-common';
+import { pickLanguage, resources, signOut } from '@cnewbywa/web-common';
 import { createMemoryHistory } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -33,8 +33,29 @@ function signedIn(overrides: Partial<Record<keyof typeof profile, unknown>> = {}
   );
 }
 
-function open(path: string) {
-  return render(<App {...createApp(createMemoryHistory({ initialEntries: [path] }))} />);
+function open(path: string, queries?: { retry: false }) {
+  const app = createApp(createMemoryHistory({ initialEntries: [path] }));
+  if (queries) {
+    app.queryClient.setDefaultOptions({ queries });
+  }
+  return render(<App {...app} />);
+}
+
+/** Answers saves as the service would and records what was sent. */
+function recordSaves() {
+  const sent: object[] = [];
+  server.use(
+    http.put(url('/api/accounts/me'), async ({ request }) => {
+      const body = (await request.json()) as object;
+      sent.push(body);
+      return HttpResponse.json({ ...profile, ...body, updatedAt: '2026-12-07T10:00:00Z' });
+    }),
+  );
+  return sent;
+}
+
+function footerLanguage() {
+  return screen.getByRole('contentinfo').querySelector('select') as HTMLSelectElement;
 }
 
 // Contrast needs a real layout; Playwright checks it in the browser.
@@ -44,12 +65,24 @@ async function expectAccessible() {
 }
 
 describe('signed out', () => {
+  it('changes language without saving a profile', async () => {
+    signedOut();
+    const sent = recordSaves();
+    open('/');
+    await screen.findByRole('link', { name: 'Sign in or register' });
+
+    await userEvent.selectOptions(footerLanguage(), 'sv');
+
+    expect(await screen.findByRole('heading', { name: 'Välkommen' })).toBeDefined();
+    expect(sent).toEqual([]);
+  });
+
   it('offers sign-in through the BFF and no navigation', async () => {
     signedOut();
     open('/');
 
     const link = await screen.findByRole('link', { name: 'Sign in or register' });
-    expect(link.getAttribute('href')).toBe('/oauth/login/keycloak');
+    expect(link.getAttribute('href')).toBe('/sign-in');
     expect(screen.queryByRole('navigation')).toBeNull();
     await expectAccessible();
   });
@@ -117,7 +150,7 @@ describe('signed in', () => {
         csrf: '1',
         body: {
           displayName: 'Anne B',
-          bio: '',
+          bio: null,
           language: 'en',
           timeZone: 'Europe/Helsinki',
           visibility: 'private',
@@ -139,16 +172,27 @@ describe('signed in', () => {
     const name = await screen.findByRole('textbox', { name: 'Display name' });
     await userEvent.clear(name);
     await userEvent.type(name, 'Typed');
+    await userEvent.type(screen.getByRole('textbox', { name: 'About you' }), 'Bio');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Time zone' }), 'UTC');
+    await userEvent.click(screen.getByRole('radio', { name: /Private/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText(message)).toBeDefined();
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Display name' }).value).toBe(
       'Typed',
     );
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'About you' }).value).toBe(
+      'Bio',
+    );
+    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Time zone' }).value).toBe(
+      'UTC',
+    );
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: /Private/ }).checked).toBe(true);
   });
 
-  it('does not send a blank name', async () => {
+  it('points at a blank name and does not send it', async () => {
     signedIn();
+    const sent = recordSaves();
     open('/profile');
 
     const name = await screen.findByRole('textbox', { name: 'Display name' });
@@ -156,27 +200,101 @@ describe('signed in', () => {
     await userEvent.type(name, '   ');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByText('Check the fields and try again.')).toBeDefined();
+    expect(await screen.findByText('Enter a name of 1 to 50 characters.')).toBeDefined();
+    expect(name.getAttribute('aria-invalid')).toBe('true');
+    expect(name.getAttribute('aria-describedby')).toBeTruthy();
+    expect(document.activeElement).toBe(name);
+    expect(sent).toEqual([]);
+    await expectAccessible();
   });
 
-  it('saves a language chosen in the footer', async () => {
+  it('keeps focus and the announcement area through a save', async () => {
     signedIn();
-    const sent: unknown[] = [];
-    server.use(
-      http.put(url('/api/accounts/me'), async ({ request }) => {
-        const body = (await request.json()) as object;
-        sent.push(body);
-        return HttpResponse.json({ ...profile, ...body });
-      }),
+    recordSaves();
+    open('/profile');
+    await screen.findByText('@anne');
+    const status = screen.getByTestId('save-status');
+    const button = screen.getByRole('button', { name: 'Save' });
+
+    await userEvent.click(button);
+
+    await vi.waitFor(() => expect(status.textContent).toBe('Profile saved.'));
+    expect(screen.getByTestId('save-status')).toBe(status);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('keeps unsaved edits when the language changes in the footer', async () => {
+    signedIn();
+    const sent = recordSaves();
+    open('/profile');
+    const name = await screen.findByRole('textbox', { name: 'Display name' });
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Not saved yet');
+
+    await userEvent.selectOptions(footerLanguage(), 'fi');
+
+    expect(await screen.findByRole('heading', { name: 'Oma profiili' })).toBeDefined();
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Näyttönimi' }).value).toBe(
+      'Not saved yet',
     );
+    // Only the language was sent, over what the server has.
+    expect(sent).toMatchObject([{ displayName: 'Anne', language: 'fi' }]);
+  });
+
+  it('says when the language could not be saved, and keeps the old one', async () => {
+    signedIn();
+    server.use(http.put(url('/api/accounts/me'), () => new HttpResponse(null, { status: 503 })));
     open('/profile');
     await screen.findByText('@anne');
 
-    const footer = screen.getByRole('contentinfo');
-    const select = footer.querySelector('select');
-    await userEvent.selectOptions(select as HTMLSelectElement, 'fi');
+    await userEvent.selectOptions(footerLanguage(), 'fi');
 
-    await vi.waitFor(() => expect(sent).toMatchObject([{ language: 'fi' }]));
+    expect(await screen.findByText('Something went wrong. Try again in a moment.')).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Your profile' })).toBeDefined();
+    expect(footerLanguage().value).toBe('en');
+  });
+
+  it('names the page in the title, in the chosen language', async () => {
+    signedIn({ language: 'sv' });
+    open('/profile');
+
+    await vi.waitFor(() => expect(document.title).toBe('Din profil – Unnamed'));
+  });
+
+  it.each(['/api/session', '/api/accounts/me'])('says when %s fails', async (path) => {
+    signedIn();
+    server.use(http.get(url(path), () => new HttpResponse(null, { status: 500 })));
+    open('/profile', { retry: false });
+
+    expect(await screen.findByRole('alert')).toBeDefined();
+  });
+
+  it('does not show a profile it can not understand', async () => {
+    signedIn({ language: 'xx' });
+    open('/profile', { retry: false });
+
+    expect(await screen.findByRole('alert')).toBeDefined();
+  });
+
+  it('saves a language chosen in the footer with the rest unchanged', async () => {
+    signedIn();
+    const sent = recordSaves();
+    open('/profile');
+    await screen.findByText('@anne');
+
+    await userEvent.selectOptions(footerLanguage(), 'fi');
+
+    await vi.waitFor(() =>
+      expect(sent).toEqual([
+        {
+          displayName: 'Anne',
+          bio: null,
+          language: 'fi',
+          timeZone: 'Europe/Helsinki',
+          visibility: 'public',
+        },
+      ]),
+    );
   });
 
   it('moves focus to the content after navigating', async () => {
@@ -219,6 +337,19 @@ describe('signed in', () => {
   });
 });
 
+describe('calls to the BFF', () => {
+  it('accepts the redirect a browser hides after a logout', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 0, type: 'opaqueredirect' })),
+    );
+
+    await expect(signOut()).resolves.toBeUndefined();
+
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('languages', () => {
   it('has the same messages in every language', () => {
     const keys = (value: object): string[] =>
@@ -232,5 +363,6 @@ describe('languages', () => {
   it('picks the first wanted language the app has', () => {
     expect(pickLanguage([null, 'de-DE', 'sv-FI', 'fi'])).toBe('sv');
     expect(pickLanguage(['de'])).toBe('en');
+    expect(pickLanguage(['fil-PH', 'SV'])).toBe('sv');
   });
 });

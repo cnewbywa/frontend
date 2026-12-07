@@ -35,7 +35,9 @@
     "save": "Spara",
     "saving": "Sparar…",
     "saved": "Profilen har sparats.",
-    "signInFirst": "Logga in för att se din profil."
+    "signInFirst": "Logga in för att se din profil.",
+    "displayNameError": "Ange ett namn på 1–50 tecken.",
+    "bioError": "Använd högst 280 tecken."
   },
   "error": {
     "invalid": "Kontrollera fälten och försök igen.",

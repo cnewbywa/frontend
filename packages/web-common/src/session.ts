@@ -2,8 +2,11 @@ import { z } from 'zod';
 import { ApiError, api } from './api.ts';
 import './zod.ts';
 
-/** Sign-in and registration happen on the identity provider's pages, reached through the BFF. */
-export const signInPath = '/oauth/login/keycloak';
+/**
+ * Sign-in and registration happen on the identity provider's pages. The web server in front of the
+ * app sends this path to wherever the implementation starts a sign-in.
+ */
+export const signInPath = '/sign-in';
 
 const sessionSchema = z.object({ username: z.string() });
 

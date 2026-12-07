@@ -9,6 +9,8 @@ permissions:
   contents: read
 jobs:
   image:
+    # A manual run must not publish an unmerged branch.
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write

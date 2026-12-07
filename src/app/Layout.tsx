@@ -3,15 +3,16 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { errorKey } from './errors.ts';
 import { rememberLanguage } from './i18n.ts';
-import { profileQuery, sessionQuery, useSaveProfile } from './queries.ts';
+import { profileQuery, sessionQuery, useSaveLanguage } from './queries.ts';
 
 export function Layout() {
   const { t, i18n } = useTranslation();
   const session = useQuery(sessionQuery);
   const signedIn = Boolean(session.data);
   const profile = useQuery({ ...profileQuery, enabled: signedIn });
-  const save = useSaveProfile();
+  const saveLanguage = useSaveLanguage();
   const logout = useMutation({
     mutationFn: signOut,
     // A full load drops everything the app holds about the person.
@@ -29,6 +30,14 @@ export function Layout() {
     }
   }, [profileLanguage, i18n]);
 
+  const pageTitle = t(
+    path === '/' ? 'home.title' : path === '/profile' ? 'profile.title' : 'error.notFound',
+  );
+  const appName = t('app.name');
+  useEffect(() => {
+    document.title = `${pageTitle} – ${appName}`;
+  }, [pageTitle, appName]);
+
   // After moving to another page, keyboard and screen reader users start at its content.
   useEffect(() => {
     if (shownPath.current !== path) {
@@ -39,11 +48,15 @@ export function Layout() {
 
   function chooseLanguage(value: string) {
     const language = pickLanguage([value]);
-    rememberLanguage(language);
-    void i18n.changeLanguage(language);
+    const apply = () => {
+      rememberLanguage(language);
+      void i18n.changeLanguage(language);
+    };
     if (profile.data) {
-      const { displayName, bio, timeZone, visibility } = profile.data;
-      save.mutate({ displayName, bio, timeZone, visibility, language });
+      // The profile holds the choice, so the app changes only once it is saved.
+      saveLanguage.mutate(language, { onSuccess: apply });
+    } else {
+      apply();
     }
   }
 
@@ -100,7 +113,10 @@ export function Layout() {
       <footer>
         <label>
           {t('footer.language')}{' '}
-          <select value={i18n.language} onChange={(event) => chooseLanguage(event.target.value)}>
+          <select
+            value={saveLanguage.isPending ? saveLanguage.variables : i18n.language}
+            onChange={(event) => chooseLanguage(event.target.value)}
+          >
             {languages.map((language) => (
               <option key={language} value={language} lang={language}>
                 {new Intl.DisplayNames([language], { type: 'language' }).of(language)}
@@ -108,6 +124,11 @@ export function Layout() {
             ))}
           </select>
         </label>
+        {saveLanguage.isError && (
+          <p role="alert" className="error">
+            {t(errorKey(saveLanguage.error))}
+          </p>
+        )}
       </footer>
     </div>
   );
