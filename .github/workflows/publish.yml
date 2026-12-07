@@ -20,5 +20,7 @@ jobs:
     with:
       image: frontend
       variant: nginx
+      # Shared template in cnewbywa/.github, checked out by the workflow. The image holds the static
+      # files only: the web server that deploys it sets the routes and security headers (README).
       dockerfile: .github/docker/nginx.Dockerfile
       smoke-path: /

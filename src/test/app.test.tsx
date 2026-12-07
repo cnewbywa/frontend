@@ -269,6 +269,14 @@ describe('signed in', () => {
     expect(await screen.findByRole('alert')).toBeDefined();
   });
 
+  it('says when the session answer can not be understood', async () => {
+    server.use(http.get(url('/api/session'), () => HttpResponse.json({})));
+    open('/profile', { retry: false });
+
+    expect(await screen.findByRole('alert')).toBeDefined();
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
   it('does not show a profile it can not understand', async () => {
     signedIn({ language: 'xx' });
     open('/profile', { retry: false });
