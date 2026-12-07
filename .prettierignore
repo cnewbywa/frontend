@@ -1,0 +1,9 @@
+dist
+coverage
+pnpm-lock.yaml
+.claude
+*.md
+.github
+Taskfile.yml
+lefthook.yml
+renovate.json

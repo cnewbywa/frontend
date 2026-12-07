@@ -1,0 +1,52 @@
+{
+  "app": {
+    "name": "Unnamed",
+    "skip": "Skip to content",
+    "loading": "Loading…"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "profile": "Your profile",
+    "account": "Account and sign-in security"
+  },
+  "session": {
+    "signIn": "Sign in or register",
+    "signOut": "Sign out",
+    "signOutFailed": "Signing out failed. You are still signed in; try again.",
+    "signedInAs": "Signed in as {username}"
+  },
+  "home": {
+    "title": "Welcome",
+    "signedOut": "Sign in to see your profile.",
+    "signedIn": "Posts and groups will appear here later."
+  },
+  "profile": {
+    "title": "Your profile",
+    "handle": "Handle",
+    "memberSince": "Member since {date}",
+    "displayName": "Display name",
+    "bio": "About you",
+    "language": "Language",
+    "timeZone": "Time zone",
+    "visibility": "Who can see your account",
+    "public": "Public: anyone",
+    "private": "Private: only people you approve",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Profile saved.",
+    "signInFirst": "Sign in to see your profile.",
+    "displayNameError": "Enter a name of 1 to 50 characters.",
+    "bioError": "Use at most 280 characters."
+  },
+  "error": {
+    "invalid": "Check the fields and try again.",
+    "signedOut": "Your session has ended. Sign in again.",
+    "conflict": "That handle is already taken.",
+    "unavailable": "Something went wrong. Try again in a moment.",
+    "notFound": "Page not found"
+  },
+  "footer": {
+    "language": "Language"
+  }
+}

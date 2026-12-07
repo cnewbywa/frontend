@@ -1,0 +1,26 @@
+name: Publish
+# The image is built once, after merge to main.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  image:
+    # A manual run must not publish an unmerged branch.
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: cnewbywa/.github/.github/workflows/container-publish.yml@main
+    with:
+      image: frontend
+      variant: nginx
+      # Shared template in cnewbywa/.github, checked out by the workflow. The image holds the static
+      # files only: the web server that deploys it sets the routes and security headers (README).
+      dockerfile: .github/docker/nginx.Dockerfile
+      smoke-path: /
