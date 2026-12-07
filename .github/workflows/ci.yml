@@ -7,13 +7,13 @@ permissions:
   contents: read
 jobs:
   repo:
-    uses: cnewbywa/.github/.github/workflows/repo-checks.yml@main
+    uses: cnewbywa/.github/.github/workflows/repo-checks.yml@5afde8a37a353b83537859623ec33cdb60981870 # main
   codeql:
     permissions:
       contents: read
       security-events: write
-    uses: cnewbywa/.github/.github/workflows/codeql.yml@main
+    uses: cnewbywa/.github/.github/workflows/codeql.yml@5afde8a37a353b83537859623ec33cdb60981870 # main
     with:
       languages: '["actions"]'
   dependency-review:
-    uses: cnewbywa/.github/.github/workflows/dependency-review.yml@main
+    uses: cnewbywa/.github/.github/workflows/dependency-review.yml@5afde8a37a353b83537859623ec33cdb60981870 # main

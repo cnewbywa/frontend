@@ -5,4 +5,4 @@ on:
 permissions: {}
 jobs:
   title:
-    uses: cnewbywa/.github/.github/workflows/pr-title.yml@main
+    uses: cnewbywa/.github/.github/workflows/pr-title.yml@5afde8a37a353b83537859623ec33cdb60981870 # main

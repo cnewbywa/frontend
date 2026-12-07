@@ -15,6 +15,6 @@ jobs:
       pull-requests: write
       issues: write
       id-token: write
-    uses: cnewbywa/.github/.github/workflows/ai-assistant.yml@main
+    uses: cnewbywa/.github/.github/workflows/ai-assistant.yml@5afde8a37a353b83537859623ec33cdb60981870 # main
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
