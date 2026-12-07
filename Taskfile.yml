@@ -4,6 +4,9 @@ includes:
   common:
     taskfile: ../.github/taskfiles/common.yml
     flatten: true
+  node:
+    taskfile: ../.github/taskfiles/node.yml
+    flatten: true
 
 tasks:
   default:

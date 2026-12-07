@@ -8,12 +8,36 @@ permissions:
 jobs:
   repo:
     uses: cnewbywa/.github/.github/workflows/repo-checks.yml@main
+  test:
+    uses: cnewbywa/.github/.github/workflows/node-ci.yml@main
+  # Not the shared Sonar workflow: that one has no coverage, and this repository measures it.
+  sonar:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      # pnpm's own install script puts its native binary in place; without it pnpm fails.
+      - run: npm install --global pnpm@12.26.0 # NOSONAR
+      - run: pnpm install --frozen-lockfile && pnpm run unit
+      - name: Analyze and wait for the quality gate
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          args: -Dsonar.qualitygate.wait=true
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
   codeql:
     permissions:
       contents: read
       security-events: write
     uses: cnewbywa/.github/.github/workflows/codeql.yml@main
     with:
-      languages: '["actions"]'
+      languages: '["javascript-typescript","actions"]'
   dependency-review:
     uses: cnewbywa/.github/.github/workflows/dependency-review.yml@main

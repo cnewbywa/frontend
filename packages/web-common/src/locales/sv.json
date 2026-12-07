@@ -1,0 +1,50 @@
+{
+  "app": {
+    "name": "Unnamed",
+    "skip": "Hoppa till innehållet",
+    "loading": "Laddar…"
+  },
+  "nav": {
+    "label": "Huvudmeny",
+    "home": "Hem",
+    "profile": "Din profil",
+    "account": "Konto och inloggningssäkerhet"
+  },
+  "session": {
+    "signIn": "Logga in eller registrera dig",
+    "signOut": "Logga ut",
+    "signOutFailed": "Utloggningen misslyckades. Du är fortfarande inloggad; försök igen.",
+    "signedInAs": "Inloggad som {username}"
+  },
+  "home": {
+    "title": "Välkommen",
+    "signedOut": "Logga in för att se din profil.",
+    "signedIn": "Inlägg och grupper visas här senare."
+  },
+  "profile": {
+    "title": "Din profil",
+    "handle": "Användarnamn",
+    "memberSince": "Medlem sedan {date}",
+    "displayName": "Visningsnamn",
+    "bio": "Om dig",
+    "language": "Språk",
+    "timeZone": "Tidszon",
+    "visibility": "Vem kan se ditt konto",
+    "public": "Offentligt: alla",
+    "private": "Privat: bara personer du godkänner",
+    "save": "Spara",
+    "saving": "Sparar…",
+    "saved": "Profilen har sparats.",
+    "signInFirst": "Logga in för att se din profil."
+  },
+  "error": {
+    "invalid": "Kontrollera fälten och försök igen.",
+    "signedOut": "Din session har avslutats. Logga in igen.",
+    "conflict": "Användarnamnet är upptaget.",
+    "unavailable": "Något gick fel. Försök igen om en stund.",
+    "notFound": "Sidan hittades inte"
+  },
+  "footer": {
+    "language": "Språk"
+  }
+}

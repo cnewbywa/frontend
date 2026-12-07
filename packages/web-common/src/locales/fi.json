@@ -1,0 +1,50 @@
+{
+  "app": {
+    "name": "Unnamed",
+    "skip": "Siirry sisältöön",
+    "loading": "Ladataan…"
+  },
+  "nav": {
+    "label": "Päävalikko",
+    "home": "Etusivu",
+    "profile": "Oma profiili",
+    "account": "Tili ja kirjautumisen suojaus"
+  },
+  "session": {
+    "signIn": "Kirjaudu tai rekisteröidy",
+    "signOut": "Kirjaudu ulos",
+    "signOutFailed": "Uloskirjautuminen epäonnistui. Olet edelleen kirjautuneena; yritä uudelleen.",
+    "signedInAs": "Kirjautuneena: {username}"
+  },
+  "home": {
+    "title": "Tervetuloa",
+    "signedOut": "Kirjaudu nähdäksesi profiilisi.",
+    "signedIn": "Julkaisut ja ryhmät ilmestyvät tänne myöhemmin."
+  },
+  "profile": {
+    "title": "Oma profiili",
+    "handle": "Käyttäjätunnus",
+    "memberSince": "Jäsen {date} alkaen",
+    "displayName": "Näyttönimi",
+    "bio": "Kuvaus",
+    "language": "Kieli",
+    "timeZone": "Aikavyöhyke",
+    "visibility": "Kuka näkee tilisi",
+    "public": "Julkinen: kaikki",
+    "private": "Yksityinen: vain hyväksymäsi henkilöt",
+    "save": "Tallenna",
+    "saving": "Tallennetaan…",
+    "saved": "Profiili tallennettu.",
+    "signInFirst": "Kirjaudu nähdäksesi profiilisi."
+  },
+  "error": {
+    "invalid": "Tarkista kentät ja yritä uudelleen.",
+    "signedOut": "Istuntosi on päättynyt. Kirjaudu uudelleen.",
+    "conflict": "Käyttäjätunnus on jo varattu.",
+    "unavailable": "Jokin meni vikaan. Yritä hetken kuluttua uudelleen.",
+    "notFound": "Sivua ei löytynyt"
+  },
+  "footer": {
+    "language": "Kieli"
+  }
+}
