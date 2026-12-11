@@ -16,7 +16,7 @@ export function Layout() {
   const logout = useMutation({
     mutationFn: signOut,
     // A full load drops everything the app holds about the person.
-    onSuccess: () => window.location.assign('/'),
+    onSuccess: (next) => window.location.assign(next),
   });
   const main = useRef<HTMLElement>(null);
   const path = useRouterState({ select: (state) => state.location.pathname });
