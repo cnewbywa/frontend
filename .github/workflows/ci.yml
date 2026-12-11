@@ -33,6 +33,12 @@ jobs:
           args: -Dsonar.qualitygate.wait=true
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  # The smoke set against a stack with this pull request's frontend.
+  system-tests:
+    if: github.event_name == 'pull_request'
+    uses: cnewbywa/.github/.github/workflows/system-tests.yml@main
+    with:
+      build: frontend
   codeql:
     permissions:
       contents: read
