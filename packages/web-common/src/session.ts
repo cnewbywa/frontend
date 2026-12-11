@@ -25,6 +25,19 @@ export async function fetchSession(): Promise<Session | null> {
   }
 }
 
-export async function signOut(): Promise<void> {
-  await api('/logout', { method: 'POST', body: {} });
+const signedOutSchema = z.object({ endSessionUrl: z.url({ protocol: /^https?$/ }) });
+
+/**
+ * Signs out and says where the browser goes next. That is the app's start page, unless the BFF could
+ * not end the identity provider's session itself (its own had already expired): then it names the
+ * provider's sign-out page, where the person confirms.
+ */
+export async function signOut(): Promise<string> {
+  const response = await api('/logout', { method: 'POST', body: {} });
+  if (response.status !== 200) {
+    return '/';
+  }
+  const body: unknown = await response.json().catch(() => null);
+  const signedOut = signedOutSchema.safeParse(body);
+  return signedOut.success ? signedOut.data.endSessionUrl : '/';
 }

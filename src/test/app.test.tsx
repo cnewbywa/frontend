@@ -334,6 +334,20 @@ describe('signed in', () => {
     vi.unstubAllGlobals();
   });
 
+  it("goes to the identity provider's sign-out page when the BFF names one", async () => {
+    signedIn();
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, origin: window.location.origin, assign });
+    const endSessionUrl = 'https://auth.example.org/logout?client_id=platform-bff';
+    server.use(http.post(url('/logout'), () => HttpResponse.json({ endSessionUrl })));
+    open('/');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith(endSessionUrl));
+    vi.unstubAllGlobals();
+  });
+
   it('says when signing out failed', async () => {
     signedIn();
     server.use(http.post(url('/logout'), () => new HttpResponse(null, { status: 503 })));
@@ -346,13 +360,22 @@ describe('signed in', () => {
 });
 
 describe('calls to the BFF', () => {
+  it.each([{ endSessionUrl: 'javascript:alert(1)' }, { endSessionUrl: '/elsewhere' }, {}])(
+    'goes to the start page when the logout answer is %j',
+    async (body) => {
+      server.use(http.post(url('/logout'), () => HttpResponse.json(body)));
+
+      await expect(signOut()).resolves.toBe('/');
+    },
+  );
+
   it('accepts the redirect a browser hides after a logout', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({ ok: false, status: 0, type: 'opaqueredirect' })),
     );
 
-    await expect(signOut()).resolves.toBeUndefined();
+    await expect(signOut()).resolves.toBe('/');
 
     vi.unstubAllGlobals();
   });
