@@ -25,7 +25,7 @@ export async function api(
     method,
     headers,
     credentials: 'same-origin',
-    // The BFF answers a logout with a redirect, which there is no need to follow.
+    // The BFF usually answers a logout with a redirect, which there is no need to follow.
     redirect: 'manual',
     ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
   });

@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
   test: {
     environment: 'jsdom',
+    unstubGlobals: true,
     setupFiles: ['src/test/setup.ts'],
     coverage: {
       include: ['src/**/*.{ts,tsx}', 'packages/*/src/**/*.ts'],

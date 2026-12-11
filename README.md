@@ -29,6 +29,8 @@ task test
 - The web server in front of the app must provide `/sign-in` (starts a sign-in), `/account-settings` (the identity
   provider's account pages) and `/api` and `/logout` (the BFF), serve `index.html` for unknown paths, and send a
   content security policy. The image holds the static files only; `deploy` will provide the rest.
+- `POST /logout` answers with a redirect, or with `200` and `{"endSessionUrl": "…"}` when the BFF could not end the
+  identity provider's session itself: the browser then goes to that page.
 - `pnpm dev` serves the UI alone; sign-in needs the app behind the BFF (the stack in [`deploy`](https://github.com/cnewbywa/deploy)).
 - TypeScript 7 type-checks (`typescript-7`); the `typescript` package is TypeScript 6 for `typescript-eslint`, which does not support 7 yet.
 

@@ -360,6 +360,15 @@ describe('signed in', () => {
 });
 
 describe('calls to the BFF', () => {
+  it.each([{ endSessionUrl: 'javascript:alert(1)' }, { endSessionUrl: '/elsewhere' }, {}])(
+    'goes to the start page when the logout answer is %j',
+    async (body) => {
+      server.use(http.post(url('/logout'), () => HttpResponse.json(body)));
+
+      await expect(signOut()).resolves.toBe('/');
+    },
+  );
+
   it('accepts the redirect a browser hides after a logout', async () => {
     vi.stubGlobal(
       'fetch',
